@@ -1,7 +1,7 @@
 'use client'
 
 import { contact } from '@/lib/data'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { useTheme } from './theme-provider'
 import { Button, IconLink } from './ui'
@@ -39,6 +39,15 @@ const fieldClass = (invalid: boolean) =>
     invalid ? 'border-error' : 'border-line-strong',
   ].join(' ')
 
+function Spinner() {
+  return (
+    <span
+      aria-hidden="true"
+      className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin"
+    />
+  )
+}
+
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null
   return (
@@ -55,10 +64,7 @@ export function ContactSection() {
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({})
   const turnstileRef = useRef<TurnstileInstance>(undefined)
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
-  const [mounted, setMounted] = useState(false)
   const { theme } = useTheme()
-
-  useEffect(() => setMounted(true), [])
 
   const validate = (): boolean => {
     const e: Partial<Record<keyof FormData, string>> = {}
@@ -66,9 +72,11 @@ export function ContactSection() {
     if (!form.email.trim()) e.email = 'Email is required'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Invalid email address'
     if (!form.message.trim()) e.message = 'Message is required'
-    else if (form.message.trim().length < 10) e.message = 'At least 10 characters'
+    else if (form.message.trim().length < 10) e.message = 'Message must be at least 10 characters'
     setErrors(e)
-    return Object.keys(e).length === 0
+    const first = (['name', 'email', 'message'] as const).find((k) => e[k])
+    if (first) document.getElementById(first)?.focus()
+    return !first
   }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -76,7 +84,7 @@ export function ContactSection() {
     if (!validate()) return
 
     if (!turnstileToken) {
-      setMeta({ submitted: false, loading: false, error: 'Please complete the CAPTCHA' })
+      setMeta({ submitted: false, loading: false, error: 'Please complete the CAPTCHA below, then send again.' })
       return
     }
 
@@ -90,7 +98,8 @@ export function ContactSection() {
       })
 
       if (!res.ok) {
-        const data = await res.json()
+        // A gateway error can return HTML; fall back to a generic message.
+        const data = await res.json().catch(() => ({}))
         throw new Error(data.error || 'Failed to send message')
       }
 
@@ -104,7 +113,7 @@ export function ContactSection() {
       setMeta({
         submitted: false,
         loading: false,
-        error: err instanceof Error ? err.message : 'Something went wrong',
+        error: `${(err instanceof Error ? err.message : 'Something went wrong').replace(/[.!?\s]+$/, '')}. Try again, or email me directly.`,
       })
     }
   }
@@ -182,7 +191,7 @@ export function ContactSection() {
           <div className="lg:col-span-11">
             {meta.submitted ? (
               /* success notice */
-              <div className="flex gap-4 bg-success/10 border border-success/40  p-4">
+              <div role="status" className="flex gap-4 bg-success/10 border border-success/40  p-4">
                 <CheckmarkIcon className="w-5 h-5 text-success shrink-0 mt-0.5" />
                 <div>
                   <p className="text-heading-01 text-fg">Message sent</p>
@@ -224,12 +233,14 @@ export function ContactSection() {
                     <input
                       type="text"
                       id="name"
+                      name="name"
+                      autoComplete="name"
                       value={form.name}
                       onChange={(e) => updateField('name', e.target.value)}
                       aria-invalid={!!errors.name}
                       aria-describedby={errors.name ? 'name-error' : undefined}
                       className={`${fieldClass(!!errors.name)} h-12`}
-                      placeholder="Your name"
+                      placeholder="Jane Doe…"
                     />
                     <FieldError id="name-error" message={errors.name} />
                   </div>
@@ -244,12 +255,16 @@ export function ContactSection() {
                     <input
                       type="email"
                       id="email"
+                      name="email"
+                      autoComplete="email"
+                      inputMode="email"
+                      spellCheck={false}
                       value={form.email}
                       onChange={(e) => updateField('email', e.target.value)}
                       aria-invalid={!!errors.email}
                       aria-describedby={errors.email ? 'email-error' : undefined}
                       className={`${fieldClass(!!errors.email)} h-12`}
-                      placeholder="you@example.com"
+                      placeholder="jane@example.com…"
                     />
                     <FieldError id="email-error" message={errors.email} />
                   </div>
@@ -264,13 +279,15 @@ export function ContactSection() {
                   </label>
                   <textarea
                     id="message"
+                    name="message"
+                    autoComplete="off"
                     value={form.message}
                     onChange={(e) => updateField('message', e.target.value)}
                     rows={6}
                     aria-invalid={!!errors.message}
                     aria-describedby={errors.message ? 'message-error' : undefined}
                     className={`${fieldClass(!!errors.message)} py-3 resize-none`}
-                    placeholder="Tell me about your project..."
+                    placeholder="Tell me about your project…"
                   />
                   <FieldError id="message-error" message={errors.message} />
                 </div>
@@ -287,8 +304,8 @@ export function ContactSection() {
 
                 <Button
                   type="submit"
-                  disabled={meta.loading || (mounted && !turnstileToken)}
-                  icon={<SendIcon />}
+                  disabled={meta.loading}
+                  icon={meta.loading ? <Spinner /> : <SendIcon />}
                   className="w-full sm:w-auto"
                 >
                   {meta.loading ? 'Sending…' : 'Send message'}

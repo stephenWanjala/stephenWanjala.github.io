@@ -15,6 +15,8 @@ export function Navigation() {
   const [open, setOpen] = useState(false)
   const { toggleTheme } = useTheme()
 
+  // Close on any route change (back/forward, programmatic) so the scroll lock
+  // is released; the link `onClick` below covers taps on the current route.
   useEffect(() => setOpen(false), [pathname])
 
   // The mobile menu covers the page, so lock scroll and honour Esc while open.
@@ -110,6 +112,7 @@ export function Navigation() {
               <Link
                 href={item.href}
                 aria-current={isActive(pathname, item.href) ? 'page' : undefined}
+                onClick={() => setOpen(false)}
                 className="block py-4 text-heading-06 font-bold tracking-tight aria-[current=page]:text-blue-60 focus-ring"
               >
                 {item.name}

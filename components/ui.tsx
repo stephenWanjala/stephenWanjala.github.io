@@ -54,10 +54,11 @@ export function Button({
   icon,
   kind = 'primary',
   className = '',
+  type = 'button',
   ...props
 }: ButtonProps & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button className={`${buttonBase} ${buttonKind[kind]} ${className}`} {...props}>
+    <button type={type} className={`${buttonBase} ${buttonKind[kind]} ${className}`} {...props}>
       {children}
       {icon}
     </button>
@@ -96,7 +97,7 @@ export function PageHeader({ title, lede }: { title: string; lede?: string }) {
       <Container className="pt-14 pb-10 md:pt-24 md:pb-14">
         <h1 className="text-fluid-display-02 text-fg">
           {title}
-          <span className="text-blue-60">.</span>
+          <span className="text-blue-60" aria-hidden="true">.</span>
         </h1>
         {lede && (
           <p className="mt-6 text-heading-03 text-fg-secondary max-w-2xl text-pretty">{lede}</p>

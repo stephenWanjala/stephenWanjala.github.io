@@ -18,6 +18,8 @@ export interface Project {
   description?: string;
   tags: string[];
   image: string;
+  /** Optional looping clip shown instead of `image`; `image` is its poster. */
+  video?: string;
   stars?: string;
   forks?: string;
   contributors?: Contributor[];

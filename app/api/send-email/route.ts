@@ -75,6 +75,9 @@ export async function POST(request: NextRequest) {
     }
 
     const transporter = createTransporter()
+    const safeName = validator.escape(name)
+    const safeEmail = validator.escape(email)
+    const safeMessage = validator.escape(message).replace(/\n/g, "<br>")
 
     await transporter.sendMail({
       from: `"Portfolio Contact" <${process.env.SMTP_USER}>`,
@@ -83,10 +86,10 @@ export async function POST(request: NextRequest) {
       subject: `New message from ${name}`,
       text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
       html: `
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> <a href="mailto:${email}">${email}</a></p>
+        <p><strong>Name:</strong> ${safeName}</p>
+        <p><strong>Email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p>
         <hr />
-        <p>${message.replace(/\n/g, "<br>")}</p>
+        <p>${safeMessage}</p>
       `,
     })
 

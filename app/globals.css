@@ -34,7 +34,7 @@
   --color-fg: #0a0a0a;
   --color-fg-secondary: #3b3a36;
   --color-fg-helper: #66645c;
-  --color-fg-placeholder: #8f8c82;
+  --color-fg-placeholder: #6b685f;
   --color-fg-on-color: #0a0a0a;
   --color-fg-inverse: #f4f1ea;
 
@@ -179,7 +179,7 @@
   --color-fg: #f4f1ea;
   --color-fg-secondary: #bdbab0;
   --color-fg-helper: #8a877e;
-  --color-fg-placeholder: #5c5a54;
+  --color-fg-placeholder: #8a877e;
   --color-fg-on-color: #0a0a0a;
   --color-fg-inverse: #0a0a0a;
 
@@ -202,6 +202,8 @@
   .dark { color-scheme: dark; }
 
   * { border-color: var(--color-line); }
+
+  a, button { touch-action: manipulation; }
 
   html {
     scroll-behavior: smooth;

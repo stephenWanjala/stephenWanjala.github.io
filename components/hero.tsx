@@ -9,7 +9,7 @@ export function Hero() {
         <div className="grid md:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_24rem] gap-10 md:gap-14 items-center">
           <div>
             <h1 className="text-mega text-fg">
-              Stephen Wanjala<span className="text-blue-60">.</span>
+              Stephen Wanjala<span className="text-blue-60" aria-hidden="true">.</span>
             </h1>
 
             <p className="mt-6 text-heading-03 md:text-heading-04 text-fg max-w-2xl text-pretty">

@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
 type Theme = 'light' | 'dark'
 
@@ -28,14 +28,21 @@ function applyTheme(theme: Theme) {
   root.classList.remove('light', 'dark')
   root.classList.add(theme)
 
-  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][data-app]')
-  if (!meta) {
-    meta = document.createElement('meta')
+  // The static tags from `viewport.themeColor` are keyed to the OS colour
+  // scheme, and browsers use the first match. Point every tag at the chosen
+  // theme and drop `media` so the manual toggle wins over the OS setting.
+  const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+  if (metas.length === 0) {
+    const meta = document.createElement('meta')
     meta.name = 'theme-color'
-    meta.dataset.app = ''
+    meta.content = THEME_COLOR[theme]
     document.head.appendChild(meta)
+    return
   }
-  meta.content = THEME_COLOR[theme]
+  metas.forEach((meta) => {
+    meta.removeAttribute('media')
+    meta.content = THEME_COLOR[theme]
+  })
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -72,5 +79,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>
+  const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme])
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
