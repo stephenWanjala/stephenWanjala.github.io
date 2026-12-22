@@ -15,6 +15,10 @@ export function Navigation() {
   const [open, setOpen] = useState(false)
   const { toggleTheme } = useTheme()
 
+  // Close on any route change (back/forward, programmatic) so the scroll lock
+  // is released; the link `onClick` below covers taps on the current route.
+  useEffect(() => setOpen(false), [pathname])
+
   // The mobile menu covers the page, so lock scroll and honour Esc while open.
   useEffect(() => {
     if (!open) return
