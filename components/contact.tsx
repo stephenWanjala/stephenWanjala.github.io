@@ -98,7 +98,8 @@ export function ContactSection() {
       })
 
       if (!res.ok) {
-        const data = await res.json()
+        // A gateway error can return HTML; fall back to a generic message.
+        const data = await res.json().catch(() => ({}))
         throw new Error(data.error || 'Failed to send message')
       }
 
@@ -112,7 +113,7 @@ export function ContactSection() {
       setMeta({
         submitted: false,
         loading: false,
-        error: `${err instanceof Error ? err.message : 'Something went wrong'}. Try again, or email me directly.`,
+        error: `${(err instanceof Error ? err.message : 'Something went wrong').replace(/[.!?\s]+$/, '')}. Try again, or email me directly.`,
       })
     }
   }

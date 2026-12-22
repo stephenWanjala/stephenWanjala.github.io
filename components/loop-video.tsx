@@ -3,8 +3,8 @@
 import { useEffect, useRef } from 'react'
 
 /**
- * Muted looping clip standing in for an animated GIF. Under
- * `prefers-reduced-motion` it stays on the poster frame.
+ * Muted looping clip standing in for an animated GIF. It plays only while
+ * on screen, and stays on the poster frame under `prefers-reduced-motion`.
  */
 export function LoopVideo({
   src,
@@ -23,10 +23,24 @@ export function LoopVideo({
     const el = ref.current
     if (!el) return
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const sync = () => (mq.matches ? el.pause() : void el.play().catch(() => {}))
-    sync()
+    let visible = false
+
+    const sync = () => {
+      if (mq.matches || !visible) el.pause()
+      else el.play().catch(() => {})
+    }
+
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    })
+    io.observe(el)
     mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
+
+    return () => {
+      io.disconnect()
+      mq.removeEventListener('change', sync)
+    }
   }, [])
 
   return (

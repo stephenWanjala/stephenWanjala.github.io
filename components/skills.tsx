@@ -2,19 +2,27 @@ import { educations, languages, skills } from '@/lib/data'
 
 export function SkillsGrid() {
   return (
-    <ul className="border-t-2 border-line-strong">
-      {skills.map((skill) => (
-        <li
-          key={skill.title}
-          className="flex items-center gap-5 py-5 md:py-6 border-b border-line-strong"
-        >
-          <i className={`${skill.icon} colored text-4xl md:text-5xl w-12 text-center shrink-0`} aria-hidden="true" />
-          <span className="text-heading-05 md:text-fluid-heading-05 font-bold tracking-tight">
-            {skill.title}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <>
+      {/* The devicon classes below need this; React hoists it into <head>. */}
+      <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/devicon.min.css"
+        precedence="default"
+      />
+      <ul className="border-t-2 border-line-strong">
+        {skills.map((skill) => (
+          <li
+            key={skill.title}
+            className="flex items-center gap-5 py-5 md:py-6 border-b border-line-strong"
+          >
+            <i className={`${skill.icon} colored text-4xl md:text-5xl w-12 text-center shrink-0`} aria-hidden="true" />
+            <span className="text-heading-05 md:text-fluid-heading-05 font-bold tracking-tight">
+              {skill.title}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 
