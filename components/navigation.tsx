@@ -15,8 +15,6 @@ export function Navigation() {
   const [open, setOpen] = useState(false)
   const { toggleTheme } = useTheme()
 
-  useEffect(() => setOpen(false), [pathname])
-
   // The mobile menu covers the page, so lock scroll and honour Esc while open.
   useEffect(() => {
     if (!open) return
@@ -110,6 +108,7 @@ export function Navigation() {
               <Link
                 href={item.href}
                 aria-current={isActive(pathname, item.href) ? 'page' : undefined}
+                onClick={() => setOpen(false)}
                 className="block py-4 text-heading-06 font-bold tracking-tight aria-[current=page]:text-blue-60 focus-ring"
               >
                 {item.name}
