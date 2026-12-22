@@ -44,7 +44,8 @@ export const projects: Project[] = [
   {
     title: 'Multiply',
     name: 'Multiply',
-    image: '/images/multiply.gif',
+    image: '/images/multiply-poster.jpg',
+    video: '/images/multiply.mp4',
     link: 'https://github.com/stephenWanjala/Multiply',
     gitName: 'stephenWanjala/Multiply',
     stars: '?',
